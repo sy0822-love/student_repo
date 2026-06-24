@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f1e8" />
+  <title>課堂回報系統｜家長版與學生版</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f1e9;
+      --paper: #fffdf9;
+      --ink: #2f302e;
+      --muted: #73746f;
+      --line: #ded7ca;
+      --green: #667864;
+      --green-dark: #465646;
+      --green-soft: #e8eee5;
+      --yellow: #d3ad63;
+      --yellow-soft: #f7edcf;
+      --pink: #c88787;
+      --pink-soft: #f6e5e2;
+      --blue: #7d98a5;
+      --blue-soft: #e5eef1;
+      --danger: #b65d56;
+      --shadow: 0 18px 50px rgba(76, 68, 55, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(200, 135, 135, 0.11), transparent 25%),
+        radial-gradient(circle at 92% 20%, rgba(125, 152, 165, 0.12), transparent 28%),
+        var(--bg);
+      font-family: "IBM Plex Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(1240px, calc(100% - 32px));
+      margin: 32px auto 56px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding: 8px 4px;
+    }
+
+    .hero-kicker {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "IBM Plex Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-description {
+      max-width: 630px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .draft-status {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 253, 249, 0.72);
+      font-size: 0.84rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid rgba(222, 215, 202, 0.9);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 249, 0.92);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .form-panel {
+      padding: 26px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .panel-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .section {
+      padding: 22px 0;
+      border-top: 1px dashed var(--line);
+    }
+
+    .section:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .section-index {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--green);
+      font-size: 0.78rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input,
+    select {
+      min-height: 47px;
+      padding: 0 13px;
+    }
+
+    textarea {
+      min-height: 112px;
+      padding: 13px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(102, 120, 100, 0.12);
+      background: #fffefa;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .quick-btn {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--green-dark);
+      background: var(--green-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .quick-btn:hover {
+      filter: brightness(0.98);
+      transform: translateY(-1px);
+    }
+
+    .summary-tip {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-left: 4px solid var(--yellow);
+      border-radius: 0 13px 13px 0;
+      color: #65583f;
+      background: var(--yellow-soft);
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .download-btn,
+    .ghost-btn {
+      min-height: 48px;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary-btn {
+      border: 0;
+      color: #fff;
+      background: var(--green-dark);
+      box-shadow: 0 10px 22px rgba(70, 86, 70, 0.2);
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--green);
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .download-btn:hover,
+    .ghost-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .preview-panel {
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 14px;
+      background: #eee9df;
+    }
+
+    .tab-btn {
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      color: var(--green-dark);
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(70, 86, 70, 0.1);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .download-btn,
+    .ghost-btn {
+      min-height: 40px;
+      padding: 0 13px;
+      font-size: 0.8rem;
+    }
+
+    .download-btn {
+      border: 0;
+      color: #fff;
+      background: var(--green-dark);
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .preview-stage {
+      padding: 18px;
+      background:
+        linear-gradient(rgba(222, 215, 202, 0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(222, 215, 202, 0.55) 1px, transparent 1px),
+        #efeae1;
+      background-size: 20px 20px;
+    }
+
+    .report-card {
+      position: relative;
+      width: 100%;
+      min-height: 690px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--paper);
+      box-shadow: 0 14px 35px rgba(57, 50, 40, 0.18);
+    }
+
+    .report-card[hidden] {
+      display: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      min-height: 690px;
+      padding: 40px 38px 34px;
+    }
+
+    .card-deco-circle {
+      position: absolute;
+      z-index: 1;
+      border-radius: 50%;
+      opacity: 0.88;
+    }
+
+    .parent-card .deco-one {
+      top: -62px;
+      right: -48px;
+      width: 180px;
+      height: 180px;
+      background: var(--green-soft);
+    }
+
+    .parent-card .deco-two {
+      right: 26px;
+      bottom: 24px;
+      width: 76px;
+      height: 76px;
+      background: var(--pink-soft);
+    }
+
+    .student-card .deco-one {
+      top: -56px;
+      right: -42px;
+      width: 174px;
+      height: 174px;
+      background: var(--blue-soft);
+    }
+
+    .student-card .deco-two {
+      left: -28px;
+      bottom: 42px;
+      width: 84px;
+      height: 84px;
+      background: var(--yellow-soft);
+    }
+
+    .card-topline {
+      width: 54px;
+      height: 5px;
+      margin-bottom: 20px;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    .student-card .card-topline {
+      background: var(--blue);
+    }
+
+    .report-eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .student-card .report-eyebrow {
+      color: var(--blue);
+    }
+
+    .report-title {
+      margin: 0;
+      font-family: "IBM Plex Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.03em;
+    }
+
+    .report-subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+    }
+
+    .identity-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .identity-box {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .identity-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .identity-value {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .report-section {
+      margin-top: 22px;
+    }
+
+    .report-section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .section-mark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .student-card .section-mark {
+      background: var(--blue);
+    }
+
+    .content-box {
+      padding: 15px 17px;
+      border-radius: 16px;
+      background: #f8f5ef;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    .content-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .content-list li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .content-list li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      top: -1px;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .student-card .content-list li::before {
+      color: var(--blue);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .status-item {
+      padding: 13px 10px;
+      border-radius: 14px;
+      text-align: center;
+      background: var(--green-soft);
+    }
+
+    .status-item:nth-child(2) {
+      background: var(--yellow-soft);
+    }
+
+    .status-item:nth-child(3) {
+      background: var(--pink-soft);
+    }
+
+    .status-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .status-value {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .teacher-note {
+      padding: 17px 18px;
+      border: 1px solid #eadfcd;
+      border-radius: 16px;
+      background: #fffaf0;
+      line-height: 1.78;
+      word-break: break-word;
+    }
+
+    .student-summary-grid {
+      display: grid;
+      gap: 13px;
+      margin-top: 22px;
+    }
+
+    .student-summary-card {
+      padding: 16px 17px;
+      border-radius: 17px;
+      background: var(--blue-soft);
+    }
+
+    .student-summary-card.attention {
+      background: var(--pink-soft);
+    }
+
+    .student-summary-card.homework {
+      background: var(--yellow-soft);
+    }
+
+    .student-summary-card.encourage {
+      background: var(--green-soft);
+    }
+
+    .student-summary-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+    }
+
+    .student-summary-card p {
+      margin: 0;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    .student-summary-card ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .student-summary-card li {
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    .student-summary-card li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .report-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 28px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .signature {
+      color: var(--green-dark);
+      font-family: "IBM Plex Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 999;
+      max-width: min(360px, calc(100vw - 44px));
+      padding: 13px 17px;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--green-dark);
+      box-shadow: 0 12px 32px rgba(41, 49, 42, 0.25);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    @media (max-width: 1040px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell {
+        width: min(100% - 18px, 1240px);
+        margin-top: 18px;
+      }
+
+      .hero {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .form-panel {
+        padding: 20px 16px;
+      }
+
+      .form-grid,
+      .action-bar,
+      .identity-row {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .tabs,
+      .toolbar-actions {
+        width: 100%;
+      }
+
+      .tab-btn,
+      .toolbar-actions button {
+        flex: 1;
+      }
+
+      .preview-stage {
+        padding: 8px;
+      }
+
+      .card-inner {
+        min-height: 650px;
+        padding: 30px 23px 28px;
+      }
+
+      .report-title {
+        font-size: 1.65rem;
+      }
+
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="hero-kicker">CLASS REPORT SYSTEM</p>
+        <h1>課堂回報系統</h1>
+        <p class="hero-description">
+          同一份課堂紀錄，可分別產生完整的家長版回報，以及不含費用、專注於學習內容的學生版重點。
+        </p>
+      </div>
+      <div class="draft-status" id="draftStatus">尚未儲存草稿</div>
+    </header>
+
+    <div class="layout">
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>課堂狀況填寫</h2>
+            <p>有輸入的內容會同步顯示在右側預覽。</p>
+          </div>
+        </div>
+
+        <form id="reportForm" novalidate>
+          <section class="section">
+            <h3 class="section-title"><span class="section-index">1</span>基本資料</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="classDate">上課日期</label>
+                <input id="classDate" name="classDate" type="date" required />
+              </div>
+
+              <div class="field">
+                <label for="studentName">學生姓名</label>
+                <input id="studentName" name="studentName" type="text" placeholder="例如：王小明" required />
+              </div>
+
+              <div class="field">
+                <label for="classType">上課類別</label>
+                <select id="classType" name="classType">
+                  <option value="一般課堂">一般課堂</option>
+                  <option value="補課">補課</option>
+                  <option value="考前加強">考前加強</option>
+                  <option value="線上課程">線上課程</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="duration">上課時數</label>
+                <select id="duration" name="duration">
+                  <option value="1">1 小時</option>
+                  <option value="1.5">1.5 小時</option>
+                  <option value="2">2 小時</option>
+                  <option value="2.5">2.5 小時</option>
+                  <option value="3">3 小時</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="subject">科目</label>
+                <select id="subject" name="subject">
+                  <option value="英文">英文</option>
+                  <option value="國文">國文</option>
+                  <option value="數學">數學</option>
+                  <option value="自然">自然</option>
+                  <option value="社會">社會</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="hourlyRate">每小時鐘點費</label>
+                <input id="hourlyRate" name="hourlyRate" type="number" min="0" step="50" placeholder="例如：600" />
+              </div>
+
+              <div class="field full">
+                <label for="unit">上課單元</label>
+                <input id="unit" name="unit" type="text" placeholder="例如：關係代名詞與閱讀理解" required />
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title"><span class="section-index">2</span>家長版觀察資料</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="homeworkStatus">作業繳交狀況</label>
+                <select id="homeworkStatus" name="homeworkStatus">
+                  <option value="良好（皆有按時完成）">良好（皆有按時完成）</option>
+                  <option value="一般（部分未完成／遲交）">一般（部分未完成／遲交）</option>
+                  <option value="待加強（未繳交）">待加強（未繳交）</option>
+                  <option value="本次無作業">本次無作業</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="focusLevel">課堂專注度</label>
+                <select id="focusLevel" name="focusLevel">
+                  <option value="佳">佳</option>
+                  <option value="普通">普通</option>
+                  <option value="待加強">待加強</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <div class="label-row">
+                  <label for="parentComment">課堂表現與給家長的建議</label>
+                  <span class="hint">只顯示於家長版</span>
+                </div>
+                <textarea id="parentComment" name="parentComment" placeholder="例如：今天對文法概念理解得很快，但閱讀時仍容易忽略轉折詞，建議本週多練習兩篇短文。"></textarea>
+                <div class="quick-actions">
+                  <button class="quick-btn" type="button" data-fill="parent-good">優秀範本</button>
+                  <button class="quick-btn" type="button" data-fill="parent-focus">需專注範本</button>
+                  <button class="quick-btn" type="button" data-format="parentComment">自動條列化</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title"><span class="section-index">3</span>學生版自動整理</h3>
+            <div class="summary-tip">
+              不需要另外填寫學生版。系統會從「上課單元」與「課堂表現與給家長的建議」中，自動摘錄並分類為：今天學了什麼、已完成什麼、需要注意什麼、本次作業。
+            </div>
+          </section>
+
+          <div class="action-bar">
+            <button class="primary-btn" id="generateParent" type="button">生成家長版</button>
+            <button class="secondary-btn" id="generateStudent" type="button">生成學生版</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel preview-panel">
+        <div class="preview-toolbar">
+          <div class="tabs" role="tablist" aria-label="回報版本">
+            <button class="tab-btn active" type="button" data-tab="parent">家長版</button>
+            <button class="tab-btn" type="button" data-tab="student">學生版</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="ghost-btn" id="clearForm" type="button">清除</button>
+            <button class="download-btn" id="downloadCurrent" type="button">下載目前版本</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <article class="report-card parent-card" id="parentCard">
+            <span class="card-deco-circle deco-one"></span>
+            <span class="card-deco-circle deco-two"></span>
+            <div class="card-inner">
+              <div class="card-topline"></div>
+              <p class="report-eyebrow">WEEKLY LEARNING RECORD</p>
+              <h2 class="report-title">學生狀況匯報</h2>
+              <p class="report-subtitle">STUDENT PROGRESS REPORT</p>
+
+              <div class="identity-row">
+                <div class="identity-box">
+                  <span class="identity-label">學生姓名</span>
+                  <span class="identity-value" data-output="studentName">尚未填寫</span>
+                </div>
+                <div class="identity-box">
+                  <span class="identity-label">上課時間</span>
+                  <span class="identity-value" id="parentClassTime">尚未填寫</span>
+                </div>
+              </div>
+
+              <section class="report-section">
+                <h3 class="report-section-title"><span class="section-mark"></span>課程內容</h3>
+                <div class="content-box">
+                  <strong id="parentSubjectUnit">尚未填寫課程單元</strong>
+                </div>
+              </section>
+
+              <div class="status-grid">
+                <div class="status-item">
+                  <span class="status-label">作業狀況</span>
+                  <span class="status-value" data-output="homeworkStatus">良好</span>
+                </div>
+                <div class="status-item">
+                  <span class="status-label">專注度</span>
+                  <span class="status-value" data-output="focusLevel">佳</span>
+                </div>
+                <div class="status-item">
+                  <span class="status-label">本次費用</span>
+                  <span class="status-value" id="parentFee">尚未填寫</span>
+                </div>
+              </div>
+
+              <section class="report-section">
+                <h3 class="report-section-title"><span class="section-mark"></span>課堂表現與建議</h3>
+                <div class="teacher-note" id="parentCommentOutput">暫無評語。</div>
+              </section>
+
+              <footer class="report-footer">
+                <span id="parentDateFooter">課堂紀錄</span>
+                <span class="signature">CLASS NOTES</span>
+              </footer>
+            </div>
+          </article>
+
+          <article class="report-card student-card" id="studentCard" hidden>
+            <span class="card-deco-circle deco-one"></span>
+            <span class="card-deco-circle deco-two"></span>
+            <div class="card-inner">
+              <div class="card-topline"></div>
+              <p class="report-eyebrow">AFTER CLASS REVIEW</p>
+              <h2 class="report-title">今日學習重點</h2>
+              <p class="report-subtitle">YOUR STUDY NOTES</p>
+
+              <div class="identity-row">
+                <div class="identity-box">
+                  <span class="identity-label">學生姓名</span>
+                  <span class="identity-value" data-output="studentName">尚未填寫</span>
+                </div>
+                <div class="identity-box">
+                  <span class="identity-label">日期與科目</span>
+                  <span class="identity-value" id="studentDateSubject">尚未填寫</span>
+                </div>
+              </div>
+
+              <div class="student-summary-grid">
+                <section class="student-summary-card">
+                  <h3>📖 今天學了什麼</h3>
+                  <ul id="learnedOutput">
+                    <li>尚未輸入今日學習內容</li>
+                  </ul>
+                </section>
+
+                <section class="student-summary-card encourage">
+                  <h3>✅ 今天已完成</h3>
+                  <ul id="completedOutput">
+                    <li>尚未整理完成項目</li>
+                  </ul>
+                </section>
+
+                <section class="student-summary-card attention">
+                  <h3>🔍 需要特別注意</h3>
+                  <ul id="attentionOutput">
+                    <li>尚未整理注意事項</li>
+                  </ul>
+                </section>
+
+                <section class="student-summary-card homework">
+                  <h3>✏️ 本次作業</h3>
+                  <ul id="homeworkOutput">
+                    <li>本次尚未安排作業</li>
+                  </ul>
+                </section>
+              </div>
+
+              <footer class="report-footer">
+                <span id="studentUnitFooter">今日課程</span>
+                <span class="signature">KEEP GOING</span>
+              </footer>
+            </div>
+          </article>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const form = document.getElementById("reportForm");
+    const parentCard = document.getElementById("parentCard");
+    const studentCard = document.getElementById("studentCard");
+    const tabButtons = [...document.querySelectorAll("[data-tab]")];
+    const draftStatus = document.getElementById("draftStatus");
+    const toast = document.getElementById("toast");
+
+    let currentVersion = "parent";
+    let toastTimer;
+    let saveTimer;
+
+    const fields = {
+      classDate: document.getElementById("classDate"),
+      studentName: document.getElementById("studentName"),
+      classType: document.getElementById("classType"),
+      duration: document.getElementById("duration"),
+      subject: document.getElementById("subject"),
+      hourlyRate: document.getElementById("hourlyRate"),
+      unit: document.getElementById("unit"),
+      homeworkStatus: document.getElementById("homeworkStatus"),
+      focusLevel: document.getElementById("focusLevel"),
+      parentComment: document.getElementById("parentComment")
+    };
+
+    function setDefaultDate() {
+      if (!fields.classDate.value) {
+        const today = new Date();
+        const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+          .toISOString()
+          .split("T")[0];
+        fields.classDate.value = localDate;
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatDate(dateValue) {
+      if (!dateValue) return "尚未填寫";
+      const date = new Date(`${dateValue}T00:00:00`);
+      return new Intl.DateTimeFormat("zh-TW", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+      }).format(date);
+    }
+
+    function linesFromText(value) {
+      return String(value || "")
+        .split(/\n|；|;/)
+        .map(item => item.replace(/^[\s\-•●○▪︎✓✔️\d.、]+/, "").trim())
+        .filter(Boolean);
+    }
+
+    function renderList(element, text, fallback) {
+      const items = linesFromText(text);
+      const safeItems = items.length ? items : [fallback];
+      element.innerHTML = safeItems.map(item => `<li>${escapeHTML(item)}</li>`).join("");
+    }
+
+    function splitSentences(value) {
+      return String(value || "")
+        .replace(/\r/g, "")
+        .split(/\n+|(?<=[。！？!?；;])/u)
+        .map(item => item.replace(/^[\s•●○▪︎✓✔️-]+/, "").trim())
+        .filter(Boolean);
+    }
+
+    function cleanStudentSentence(sentence) {
+      return sentence
+        .replace(/^(今天|本次|這堂課)[，、：:]?/, "")
+        .replace(/^(建議|提醒)[學生孩子你]*[，、：:]?/, "")
+        .replace(/[。；;]+$/, "")
+        .trim();
+    }
+
+    function uniqueItems(items) {
+      const seen = new Set();
+      return items.filter(item => {
+        const key = item.replace(/[，。！？、\s]/g, "");
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function buildStudentSummary() {
+      const unit = fields.unit.value.trim();
+      const sentences = splitSentences(fields.parentComment.value);
+      const learned = unit ? [unit] : [];
+      const completed = [];
+      const attention = [];
+      const homework = [];
+
+      const learnedPattern = /(上了|教了|學習|學了|複習|講解|練習了|進行了|認識|理解|文法|單字|閱讀|寫作|題型|單元)/;
+      const completedPattern = /(已完成|完成了|完成|訂正完|寫完|做完|掌握|學會|能夠|可以自行|答對|通過|熟悉)/;
+      const attentionPattern = /(但|不過|仍|還要|需要|注意|容易|忽略|不熟|錯誤|失分|分心|待加強|加強|提醒|放慢|檢查|粗心|卡住)/;
+      const homeworkPattern = /(作業|回家|請完成|要完成|需完成|練習|複習|訂正|背誦|預習|小考|下次考|講義第|習作第|考卷)/;
+
+      sentences.forEach(raw => {
+        const sentence = cleanStudentSentence(raw);
+        if (!sentence) return;
+
+        if (homeworkPattern.test(sentence) && /(回家|作業|請|要|需|建議|下次|小考|訂正|複習|預習|完成)/.test(sentence)) {
+          homework.push(sentence);
+        }
+        if (attentionPattern.test(sentence)) {
+          attention.push(sentence.replace(/^(但|不過)[，、]?/, ""));
+        }
+        if (completedPattern.test(sentence)) {
+          completed.push(sentence);
+        }
+        if (learnedPattern.test(sentence) && !/^(建議|回家|作業)/.test(sentence)) {
+          learned.push(sentence);
+        }
+      });
+
+      if (!completed.length && /良好|佳/.test(fields.homeworkStatus.value)) {
+        completed.push("已完成本次應繳交的作業");
+      }
+      if (!attention.length && fields.focusLevel.value === "待加強") {
+        attention.push("上課時要更專心，作答後記得再檢查一次");
+      }
+      if (!homework.length && fields.homeworkStatus.value === "本次無作業") {
+        homework.push("本次無作業");
+      }
+
+      return {
+        learned: uniqueItems(learned).slice(0, 4),
+        completed: uniqueItems(completed).slice(0, 4),
+        attention: uniqueItems(attention).slice(0, 4),
+        homework: uniqueItems(homework).slice(0, 4)
+      };
+    }
+
+    function calculateFee() {
+      const rate = Number(fields.hourlyRate.value);
+      const duration = Number(fields.duration.value);
+      if (!Number.isFinite(rate) || rate <= 0) return "尚未填寫";
+      return `NT$ ${Math.round(rate * duration).toLocaleString("zh-TW")}`;
+    }
+
+    function updatePreview() {
+      document.querySelectorAll('[data-output="studentName"]').forEach(element => {
+        element.textContent = fields.studentName.value.trim() || "尚未填寫";
+      });
+
+      document.querySelectorAll('[data-output="homeworkStatus"]').forEach(element => {
+        element.textContent = fields.homeworkStatus.value;
+      });
+
+      document.querySelectorAll('[data-output="focusLevel"]').forEach(element => {
+        element.textContent = fields.focusLevel.value;
+      });
+
+      const formattedDate = formatDate(fields.classDate.value);
+      const durationText = `${fields.duration.value} 小時`;
+      const subjectUnit = [fields.subject.value, fields.unit.value.trim()].filter(Boolean).join("｜");
+
+      document.getElementById("parentClassTime").textContent = `${formattedDate}・${fields.classType.value}・${durationText}`;
+      document.getElementById("parentSubjectUnit").textContent = subjectUnit || "尚未填寫課程單元";
+      document.getElementById("parentFee").textContent = calculateFee();
+      document.getElementById("parentCommentOutput").innerHTML = renderParagraphs(
+        fields.parentComment.value,
+        "暫無評語。"
+      );
+      document.getElementById("parentDateFooter").textContent = `${formattedDate} 課堂紀錄`;
+
+      document.getElementById("studentDateSubject").textContent = `${formattedDate}・${fields.subject.value}`;
+      document.getElementById("studentUnitFooter").textContent = fields.unit.value.trim() || "今日課程";
+
+      const studentSummary = buildStudentSummary();
+      renderList(
+        document.getElementById("learnedOutput"),
+        studentSummary.learned.join("\n"),
+        fields.unit.value.trim() || "尚未整理今日學習內容"
+      );
+      renderList(
+        document.getElementById("completedOutput"),
+        studentSummary.completed.join("\n"),
+        "今天的完成項目尚未明確提及"
+      );
+      renderList(
+        document.getElementById("attentionOutput"),
+        studentSummary.attention.join("\n"),
+        "今天沒有需要特別提醒的項目"
+      );
+      renderList(
+        document.getElementById("homeworkOutput"),
+        studentSummary.homework.join("\n"),
+        fields.homeworkStatus.value === "本次無作業" ? "本次無作業" : "本次尚未明確安排作業"
+      );
+    }
+
+    function renderParagraphs(value, fallback) {
+      const text = String(value || "").trim();
+      if (!text) return escapeHTML(fallback);
+      return text
+        .split("\n")
+        .filter(line => line.trim())
+        .map(line => `<div>${escapeHTML(line.trim())}</div>`)
+        .join("");
+    }
+
+    function switchVersion(version) {
+      currentVersion = version;
+      parentCard.hidden = version !== "parent";
+      studentCard.hidden = version !== "student";
+
+      tabButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === version);
+      });
+    }
+
+    function validateRequired() {
+      const requiredFields = [fields.classDate, fields.studentName, fields.unit];
+      const invalidField = requiredFields.find(field => !field.value.trim());
+
+      if (invalidField) {
+        invalidField.focus();
+        showToast("請先填寫日期、學生姓名與上課單元。", true);
+        return false;
+      }
+      return true;
+    }
+
+    function showToast(message, isError = false) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function getDraftData() {
+      return Object.fromEntries(
+        Object.entries(fields).map(([key, field]) => [key, field.value])
+      );
+    }
+
+    function saveDraft() {
+      localStorage.setItem("dualClassReportDraft", JSON.stringify(getDraftData()));
+      draftStatus.textContent = `草稿已儲存 ${new Date().toLocaleTimeString("zh-TW", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })}`;
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      draftStatus.textContent = "正在儲存草稿…";
+      saveTimer = setTimeout(saveDraft, 500);
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem("dualClassReportDraft");
+      if (!raw) return;
+
+      try {
+        const data = JSON.parse(raw);
+        Object.entries(fields).forEach(([key, field]) => {
+          if (Object.prototype.hasOwnProperty.call(data, key)) {
+            field.value = data[key];
+          }
+        });
+        draftStatus.textContent = "已載入上次草稿";
+      } catch (error) {
+        console.warn("草稿載入失敗：", error);
+      }
+    }
+
+    async function downloadCard() {
+      if (!validateRequired()) return;
+      updatePreview();
+
+      if (typeof html2canvas !== "function") {
+        showToast("圖片下載元件載入失敗，請確認網路連線後重試。", true);
+        return;
+      }
+
+      const target = currentVersion === "parent" ? parentCard : studentCard;
+      const originalButton = document.getElementById("downloadCurrent");
+      const originalText = originalButton.textContent;
+      originalButton.disabled = true;
+      originalButton.textContent = "產生圖片中…";
+
+      try {
+        await document.fonts.ready;
+        const canvas = await html2canvas(target, {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: "#fffdf9",
+          logging: false,
+          windowWidth: target.scrollWidth,
+          windowHeight: target.scrollHeight
+        });
+
+        const safeName = (fields.studentName.value.trim() || "學生").replace(/[\\/:*?"<>|]/g, "-");
+        const versionName = currentVersion === "parent" ? "家長版課堂回報" : "學生版學習重點";
+        const fileName = `${safeName}_${fields.classDate.value}_${versionName}.png`;
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = canvas.toDataURL("image/png", 1);
+        link.click();
+        showToast(`${versionName}已下載。`);
+      } catch (error) {
+        console.error(error);
+        showToast("圖片產生失敗，請稍後再試。", true);
+      } finally {
+        originalButton.disabled = false;
+        originalButton.textContent = originalText;
+      }
+    }
+
+    function fillTemplate(type) {
+      const templates = {
+        "parent-good": "今天上課態度認真，能主動回答問題，對本次內容的理解也相當穩定。少數錯誤經提醒後可以自行修正，建議回家再複習今天的重點，將觀念整理得更完整。",
+        "parent-focus": "今天對主要觀念已有基本理解，但課程中偶爾容易分心，作答時也會因沒有看清楚題目而失分。建議回家練習時放慢速度，完成後再檢查一次。" 
+      };
+
+      fields.parentComment.value = templates[type];
+
+      updatePreview();
+      scheduleSave();
+    }
+
+    function formatAsList(fieldId) {
+      const field = document.getElementById(fieldId);
+      const items = linesFromText(field.value.replace(/[。！？]/g, match => `${match}\n`));
+      field.value = items.map(item => `• ${item}`).join("\n");
+      updatePreview();
+      scheduleSave();
+    }
+
+    function clearAll() {
+      if (!confirm("確定要清除目前所有內容嗎？")) return;
+      form.reset();
+      localStorage.removeItem("dualClassReportDraft");
+      setDefaultDate();
+      updatePreview();
+      switchVersion("parent");
+      draftStatus.textContent = "已清除草稿";
+      showToast("內容已清除。 ");
+    }
+
+    form.addEventListener("input", () => {
+      updatePreview();
+      scheduleSave();
+    });
+
+    form.addEventListener("change", () => {
+      updatePreview();
+      scheduleSave();
+    });
+
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => switchVersion(button.dataset.tab));
+    });
+
+    document.getElementById("generateParent").addEventListener("click", () => {
+      if (!validateRequired()) return;
+      updatePreview();
+      switchVersion("parent");
+      document.querySelector(".preview-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("家長版回報已更新。 ");
+    });
+
+    document.getElementById("generateStudent").addEventListener("click", () => {
+      if (!validateRequired()) return;
+      updatePreview();
+      switchVersion("student");
+      document.querySelector(".preview-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("學生版重點已整理。 ");
+    });
+
+    document.getElementById("downloadCurrent").addEventListener("click", downloadCard);
+    document.getElementById("clearForm").addEventListener("click", clearAll);
+
+    document.querySelectorAll("[data-fill]").forEach(button => {
+      button.addEventListener("click", () => fillTemplate(button.dataset.fill));
+    });
+
+    document.querySelectorAll("[data-format]").forEach(button => {
+      button.addEventListener("click", () => formatAsList(button.dataset.format));
+    });
+
+
+
+    loadDraft();
+    setDefaultDate();
+    updatePreview();
+  </script>
+</body>
+</html>
