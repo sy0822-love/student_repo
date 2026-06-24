@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f7f1e8" />
-  <title>課堂回報系統｜家長版與學生版</title>
+  <title>課堂回報系統</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -697,6 +697,71 @@
       letter-spacing: 0.01em;
     }
 
+    .summary-number {
+      display: inline-grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 9px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .student-summary-card.encourage .summary-number {
+      background: var(--green);
+    }
+
+    .student-summary-card.attention .summary-number {
+      background: var(--pink);
+    }
+
+    .student-summary-card.homework .summary-number {
+      background: var(--yellow);
+    }
+
+    /* 匯出時使用固定寬度副本，避免手機畫面寬度影響圖片 */
+    .export-host {
+      position: fixed;
+      top: 0;
+      left: -10000px;
+      z-index: -1;
+      width: 760px;
+      margin: 0;
+      padding: 0;
+      background: #fffdf9;
+      pointer-events: none;
+    }
+
+    .export-host .report-card {
+      width: 760px !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    .export-host .card-inner {
+      min-height: 0 !important;
+      padding: 48px 46px 40px !important;
+    }
+
+    .export-host .card-deco-circle {
+      display: none !important;
+    }
+
+    .export-host .student-summary-card,
+    .export-host .identity-box,
+    .export-host .content-box,
+    .export-host .teacher-note,
+    .export-host .status-item {
+      break-inside: avoid;
+    }
+
     .toast {
       position: fixed;
       right: 22px;
@@ -770,12 +835,19 @@
       }
 
       .preview-stage {
+        width: 100%;
         padding: 8px;
+        overflow-x: hidden;
+      }
+
+      .report-card {
+        width: 100%;
+        min-width: 0;
       }
 
       .card-inner {
-        min-height: 650px;
-        padding: 30px 23px 28px;
+        min-height: 0;
+        padding: 28px 18px 24px;
       }
 
       .report-title {
@@ -784,6 +856,60 @@
 
       .status-grid {
         grid-template-columns: 1fr;
+      }
+
+      .student-summary-card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .student-summary-card h3 {
+        font-size: 0.92rem;
+      }
+
+      .identity-box,
+      .content-box,
+      .teacher-note,
+      .status-item {
+        min-width: 0;
+      }
+
+      .identity-value,
+      .student-summary-card li,
+      .teacher-note {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .report-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .app-shell {
+        width: calc(100% - 12px);
+      }
+
+      .form-panel {
+        padding: 18px 12px;
+      }
+
+      .preview-toolbar {
+        padding: 14px 10px 10px;
+      }
+
+      .toolbar-actions {
+        flex-direction: column;
+      }
+
+      .card-inner {
+        padding: 24px 14px 22px;
+      }
+
+      .report-title {
+        font-size: 1.48rem;
       }
     }
   </style>
@@ -1009,28 +1135,28 @@
 
               <div class="student-summary-grid">
                 <section class="student-summary-card">
-                  <h3>📖 今天學了什麼</h3>
+                  <h3><span class="summary-number">01</span>今天學了什麼</h3>
                   <ul id="learnedOutput">
                     <li>尚未輸入今日學習內容</li>
                   </ul>
                 </section>
 
                 <section class="student-summary-card encourage">
-                  <h3>✅ 今天已完成</h3>
+                  <h3><span class="summary-number">02</span>今天已完成</h3>
                   <ul id="completedOutput">
                     <li>尚未整理完成項目</li>
                   </ul>
                 </section>
 
                 <section class="student-summary-card attention">
-                  <h3>🔍 需要特別注意</h3>
+                  <h3><span class="summary-number">03</span>需要特別注意</h3>
                   <ul id="attentionOutput">
                     <li>尚未整理注意事項</li>
                   </ul>
                 </section>
 
                 <section class="student-summary-card homework">
-                  <h3>✏️ 本次作業</h3>
+                  <h3><span class="summary-number">04</span>本次作業</h3>
                   <ul id="homeworkOutput">
                     <li>本次尚未安排作業</li>
                   </ul>
@@ -1329,6 +1455,10 @@
       }
     }
 
+    function waitForNextPaint() {
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
     async function downloadCard() {
       if (!validateRequired()) return;
       updatePreview();
@@ -1338,35 +1468,76 @@
         return;
       }
 
-      const target = currentVersion === "parent" ? parentCard : studentCard;
+      const source = currentVersion === "parent" ? parentCard : studentCard;
       const originalButton = document.getElementById("downloadCurrent");
       const originalText = originalButton.textContent;
       originalButton.disabled = true;
       originalButton.textContent = "產生圖片中…";
 
+      let exportHost = null;
+      let objectUrl = null;
+
       try {
         await document.fonts.ready;
-        const canvas = await html2canvas(target, {
-          scale: 2.5,
+
+        exportHost = document.createElement("div");
+        exportHost.className = "export-host";
+
+        const clone = source.cloneNode(true);
+        clone.hidden = false;
+        clone.removeAttribute("hidden");
+        clone.id = `${source.id}-export`;
+        clone.setAttribute("aria-hidden", "true");
+        exportHost.appendChild(clone);
+        document.body.appendChild(exportHost);
+
+        await waitForNextPaint();
+
+        const exportWidth = 760;
+        const exportHeight = Math.ceil(clone.getBoundingClientRect().height);
+        const canvas = await html2canvas(clone, {
+          scale: Math.min(2.2, window.devicePixelRatio > 1 ? 2 : 1.7),
           useCORS: true,
+          allowTaint: false,
           backgroundColor: "#fffdf9",
           logging: false,
-          windowWidth: target.scrollWidth,
-          windowHeight: target.scrollHeight
+          width: exportWidth,
+          height: exportHeight,
+          windowWidth: exportWidth,
+          windowHeight: exportHeight,
+          scrollX: 0,
+          scrollY: 0,
+          onclone: clonedDocument => {
+            clonedDocument.querySelectorAll(".card-deco-circle").forEach(el => el.remove());
+          }
         });
 
-        const safeName = (fields.studentName.value.trim() || "學生").replace(/[\\/:*?"<>|]/g, "-");
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(result => result ? resolve(result) : reject(new Error("PNG 轉換失敗")), "image/png", 1);
+        });
+
+        const safeName = (fields.studentName.value.trim() || "學生").replace(/[\/:*?"<>|]/g, "-");
         const versionName = currentVersion === "parent" ? "家長版課堂回報" : "學生版學習重點";
         const fileName = `${safeName}_${fields.classDate.value}_${versionName}.png`;
+
+        objectUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
+        link.href = objectUrl;
         link.download = fileName;
-        link.href = canvas.toDataURL("image/png", 1);
+        link.style.display = "none";
+        document.body.appendChild(link);
         link.click();
+        link.remove();
+
         showToast(`${versionName}已下載。`);
       } catch (error) {
-        console.error(error);
-        showToast("圖片產生失敗，請稍後再試。", true);
+        console.error("圖片匯出失敗：", error);
+        showToast("圖片產生失敗，請重新整理頁面後再試。", true);
       } finally {
+        if (objectUrl) {
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        }
+        if (exportHost) exportHost.remove();
         originalButton.disabled = false;
         originalButton.textContent = originalText;
       }
